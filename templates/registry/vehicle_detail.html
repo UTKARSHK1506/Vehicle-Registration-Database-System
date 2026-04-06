@@ -1,0 +1,168 @@
+{% extends 'base.html' %} {% block content %}
+<div class="row fade-in">
+  <!-- Left Column: Details -->
+  <div class="col-lg-12 mb-4">
+    <div class="card p-0 border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <div
+        class="p-4 d-flex justify-content-between align-items-center bg-white border-bottom"
+      >
+        <div>
+          <h3 class="fw-bold mb-1">
+            {{ vehicle.brand }} {{ vehicle.model_name }}
+          </h3>
+
+          <p class="text-muted mb-0">
+            <i class="fa-solid fa-hashtag"></i> {{ vehicle.registration_number }}
+            &nbsp;|&nbsp; <i class="fa-solid fa-palette"></i> {{ vehicle.color }}
+            &nbsp;|&nbsp;
+            <i class="fa-regular fa-calendar"></i>
+            {{ vehicle.year_of_manufacture }}
+          </p>
+        </div>
+
+        <span
+          class="badge {% if vehicle.status == 'Active' %}bg-success{% else %}bg-secondary{% endif %} fs-6 px-3 py-2 rounded-pill"
+        >
+          {{ vehicle.status }}
+        </span>
+      </div>
+
+      <div class="p-4 bg-white">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3">
+              <i
+                class="fa-solid fa-id-badge flex-shrink-0 fs-3 text-primary opacity-50"
+              ></i>
+              <div>
+                <small class="text-muted d-block fw-bold text-uppercase"
+                  >Vehicle ID</small
+                >
+                <span class="fw-bold fs-5">#{{ vehicle.id }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-solid fa-layer-group"></i> Type
+              </small>
+              <span class="fw-semibold">{{ vehicle.vehicle_type }}</span>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-solid fa-gas-pump"></i> Fuel
+              </small>
+              <span class="fw-semibold">{{ vehicle.fuel_type }}</span>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-solid fa-gauge-high"></i> Engine
+              </small>
+              <span class="fw-semibold">{{ vehicle.engine_capacity }} CC</span>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-regular fa-calendar-check"></i> Registered On
+              </small>
+              <span class="fw-semibold">{{ vehicle.registration_date }}</span>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-solid fa-shield-halved"></i> Insurance Expiry
+              </small>
+              <span class="fw-semibold"
+                >{{ vehicle.insurance_expiry_date }}</span
+              >
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-solid fa-address-card"></i> Registered Owner Name
+              </small>
+              <span class="fw-semibold">
+                {{ vehicle.registered_owner_name|default:"Not Provided" }}
+              </span>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-solid fa-phone"></i> Contact Details
+              </small>
+              <span class="fw-semibold">
+                {{ vehicle.owner_contact_number|default:"Not Provided" }}
+              </span>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-solid fa-envelope"></i> Owner Email
+              </small>
+              <span class="fw-semibold">
+                {{ vehicle.owner_email|default:"Not Provided" }}
+              </span>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block fw-bold text-uppercase mb-1">
+                <i class="fa-solid fa-map-location-dot"></i> Logged Address
+              </small>
+              <span class="fw-semibold">
+                {{ vehicle.owner_address|default:"Not Provided" }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="mt-4 pt-4 border-top d-flex justify-content-between align-items-center"
+        >
+          <a
+            href="{% url 'dashboard' %}"
+            class="btn btn-modern d-flex align-items-center gap-2"
+          >
+            <i class="fa-solid fa-arrow-left"></i> Back
+          </a>
+
+          <div class="d-flex gap-2">
+            <a
+              href="{% url 'edit_vehicle' vehicle.id %}"
+              class="btn btn-modern btn-outline-primary px-4 fw-bold"
+            >
+              Edit <i class="fa-solid fa-pen-to-square ms-1"></i>
+            </a>
+
+            <a
+              href="{% url 'delete_vehicle' vehicle.id %}"
+              class="btn btn-modern btn-outline-danger px-4 fw-bold"
+            >
+              Delete <i class="fa-solid fa-trash ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

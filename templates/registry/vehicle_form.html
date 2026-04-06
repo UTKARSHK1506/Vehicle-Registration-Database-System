@@ -1,0 +1,171 @@
+{% extends 'base.html' %} {% load crispy_forms_tags %} {% block content %}
+<style>
+  .reg-top-field .form-label {
+    min-height: 3.2rem;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .reg-top-field input.form-control,
+  .reg-top-field textarea.form-control {
+    height: 48px;
+  }
+
+  .reg-top-field textarea.form-control {
+    min-height: 48px;
+    resize: none;
+  }
+</style>
+
+<div class="row fade-in">
+  <div class="col-md-8 mx-auto">
+    <div class="card p-4 border-0 shadow-sm rounded-3">
+      <h4 class="mb-4 fw-bold pb-2 border-bottom">
+        <i class="fa-solid fa-car-side text-primary me-2"></i> {{ title }}
+      </h4>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row">
+          <hr class="mt-2 mb-3" />
+          <h6 class="fw-bold mb-3">
+            <i class="fa-solid fa-address-card text-primary me-2"></i
+            >Registration Details
+          </h6>
+          <div class="col-md-3 mb-3 reg-top-field">
+            {{ form.registered_owner_name|as_crispy_field }}
+          </div>
+          <div class="col-md-3 mb-3 reg-top-field">
+            {{ form.owner_email|as_crispy_field }}
+          </div>
+          <div class="col-md-3 mb-3 reg-top-field">
+            {{ form.owner_contact_number|as_crispy_field }}
+          </div>
+          <div class="col-md-3 mb-3 reg-top-field">
+            {{ form.owner_address|as_crispy_field }}
+          </div>
+
+          <hr class="mt-2 mb-3" />
+          <h6 class="fw-bold mb-3">
+            <i class="fa-solid fa-car text-primary me-2"></i>Vehicle Specs
+          </h6>
+          <div class="col-md-6 mb-3">
+            {{ form.vehicle_type|as_crispy_field }}
+          </div>
+          <div class="col-md-6 mb-3">{{ form.status|as_crispy_field }}</div>
+          <div class="col-md-6 mb-3">{{ form.brand|as_crispy_field }}</div>
+          <div class="col-md-6 mb-3">{{ form.model_name|as_crispy_field }}</div>
+          <div class="col-md-6 mb-3">
+            {{ form.registration_number|as_crispy_field }}
+          </div>
+          <div class="col-md-6 mb-3">
+            {{ form.engine_capacity|as_crispy_field }}
+          </div>
+          <div class="col-md-6 mb-3">{{ form.fuel_type|as_crispy_field }}</div>
+          <div class="col-md-6 mb-3">
+            {{ form.year_of_manufacture|as_crispy_field }}
+          </div>
+          <div class="col-md-6 mb-3">{{ form.color|as_crispy_field }}</div>
+          <div class="col-md-6 mb-3">
+            {{ form.registration_date|as_crispy_field }}
+          </div>
+          <div class="col-md-6 mb-3">
+            {{ form.insurance_expiry_date|as_crispy_field }}
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+          <a href="{% url 'dashboard' %}" class="btn btn-modern btn-light px-4"
+            >Cancel</a
+          >
+          <button type="submit" class="btn btn-modern btn-primary-modern px-4">
+            Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const isEditForm = "{{ title|escapejs }}" === "Edit Vehicle";
+    const typeSelector = document.getElementById("id_vehicle_type_selector");
+    const brandSelector = document.getElementById("id_brand_selector");
+
+    const suggestions = {
+      Car: [
+        "Hyundai",
+        "Maruti Suzuki",
+        "Tata",
+        "Mahindra",
+        "Toyota",
+        "Honda",
+        "Kia",
+        "Skoda",
+        "Volkswagen",
+      ],
+      Bike: [
+        "Yamaha",
+        "Honda",
+        "Bajaj",
+        "TVS",
+        "Royal Enfield",
+        "KTM",
+        "Suzuki",
+        "Hero",
+      ],
+      Truck: [
+        "Tata Motors",
+        "Ashok Leyland",
+        "Eicher",
+        "BharatBenz",
+        "Mahindra Truck",
+      ],
+    };
+
+    function updateSuggestions() {
+      if (!typeSelector || !brandSelector) return;
+      const currentBrand = brandSelector.value;
+      const selectedType = typeSelector.value;
+      const suggestedBrands = suggestions[selectedType] || [];
+      const existingBrands = Array.from(brandSelector.options)
+        .map((opt) => opt.value)
+        .filter((val) => val);
+      const brands = [...new Set([...suggestedBrands, ...existingBrands])];
+
+      brandSelector.innerHTML = "";
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = selectedType
+        ? "Select brand"
+        : "Select vehicle type first";
+      brandSelector.appendChild(placeholder);
+
+      brands.forEach((brand) => {
+        let option = document.createElement("option");
+        option.value = brand;
+        option.textContent = brand;
+        brandSelector.appendChild(option);
+      });
+
+      if (!currentBrand || !brands.includes(currentBrand)) {
+        placeholder.selected = true;
+      } else {
+        brandSelector.value = currentBrand;
+      }
+
+      brandSelector.disabled = !selectedType;
+    }
+
+    if (typeSelector && brandSelector) {
+      typeSelector.addEventListener("change", updateSuggestions);
+
+      if (!isEditForm) {
+        updateSuggestions();
+      } else {
+        brandSelector.disabled = !typeSelector.value;
+      }
+    }
+  });
+</script>
+{% endblock %}
