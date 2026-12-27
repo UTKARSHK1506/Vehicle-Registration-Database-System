@@ -24,7 +24,7 @@ A Django-based vehicle registration and management system for maintaining vehicl
 - Python 3, Django 5.2
 - SQLite (default local database)
 - HTML5, CSS3, Bootstrap 5, Lucide Icons
-- `django-crispy-forms` & `crispy-bootstrap5`
+- `django-crispy-forms`, `crispy-bootstrap5`, and `python-dotenv`
 
 ### Project Structure
 
@@ -33,7 +33,7 @@ A Django-based vehicle registration and management system for maintaining vehicl
 ├── config/                 # Project settings, root URLs, and WSGI/ASGI entrypoints
 ├── registry/               # Core app: models, forms, views, URLs, admin, migrations, tests
 ├── static/css/             # RideRegistry stylesheet
-├── templates/              # Base layout, auth pages, landing page, and dashboard templates
+├── templates/              # Application templates
 ├── output/screenshots/     # Application screenshots
 ├── .env.example            # Environment variable template
 ├── manage.py
@@ -54,7 +54,7 @@ cd Vehicle-Registration-Database-System
 ```bash
 python -m venv venv
 # Windows (PowerShell)
-.\venv\Scripts\Activate.ps1
+.\\venv\\Scripts\\Activate.ps1
 # macOS / Linux
 source venv/bin/activate
 ```
@@ -65,15 +65,23 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-4. Configure environment variables:
+4. Create your local environment file from the example:
 
-Copy `.env.example` to `.env` (or export the variables in your shell) and set a secure secret key:
+```bash
+# Windows (PowerShell)
+Copy-Item .env.example .env
 
-```powershell
-$env:DJANGO_SECRET_KEY="replace-with-a-random-secret-key"
-$env:DJANGO_DEBUG="True"
-$env:DJANGO_ALLOWED_HOSTS="127.0.0.1,localhost"
+# macOS / Linux
+cp .env.example .env
 ```
+
+Open `.env` and replace `DJANGO_SECRET_KEY` with a newly generated secret. Generate one with:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Keep `.env` private; it is excluded from Git. The application loads this file automatically.
 
 5. Apply Django migrations:
 
@@ -81,13 +89,13 @@ $env:DJANGO_ALLOWED_HOSTS="127.0.0.1,localhost"
 python manage.py migrate
 ```
 
-6. Create a superuser (optional, for administrator access):
+6. Create an administrator account (optional):
 
 ```bash
 python manage.py createsuperuser
 ```
 
-7. Run the development server:
+7. Start the development server:
 
 ```bash
 python manage.py runserver
@@ -96,7 +104,7 @@ python manage.py runserver
 ### Usage
 
 1. Open `http://127.0.0.1:8000/` to view the RideRegistry landing page.
-2. Click **Create account** to register a new user, or **Sign in** with an existing account.
-3. From the **Dashboard**, view registration statistics, search or filter vehicles, and click **Add Vehicle** to register a new vehicle.
-4. Click any vehicle's registration number or action buttons to view details, inspect activity logs, edit specifications, or delete the record.
-5. Administrators can open **Manage Users** from the sidebar to search, activate/deactivate, or remove user accounts.
+2. Select **Create account** to register or **Sign in** to access an existing account.
+3. Use the dashboard to view registration statistics, search and filter vehicles, and add vehicle records.
+4. Open a vehicle record to view its details, activity history, edit its information, or delete it.
+5. Administrators can use **Manage Users** to search, activate, deactivate, or remove user accounts.
