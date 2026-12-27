@@ -1,56 +1,263 @@
-{% extends 'base.html' %} {% block content %}
-<style>
-  .hero-section {
-    background: linear-gradient(
-      135deg,
-      rgba(209, 46, 46, 0.96),
-      rgba(17, 24, 39, 0.96)
-    );
-    border-radius: 28px;
-    padding: 88px 40px;
-    color: #fff;
-    text-align: center;
-    margin-bottom: 0;
-    box-shadow: 0 24px 60px rgba(17, 24, 39, 0.2);
-  }
-  .hero-title {
-    font-weight: 800;
-    font-size: clamp(2.5rem, 5vw, 4.2rem);
-    margin-bottom: 20px;
-    letter-spacing: -0.04em;
-  }
-  .hero-actions {
-    margin: 0 auto;
-  }
-</style>
+{% extends 'base.html' %}
+{% block title %}RideRegistry — Vehicle Registration. Simplified.{% endblock %}
 
-<div class="container py-4 fade-in">
-  <div class="hero-section">
-    <h1 class="hero-title">Vehicle Registration & Management</h1>
-    <p class="fs-5 mb-4 text-white-50">
-      A clean place to manage vehicles, registrations, and ownership details.
-    </p>
-    <div class="hero-actions d-flex flex-wrap justify-content-center gap-3">
-      {% if user.is_authenticated %}
-      <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg fw-bold px-4"
-        >Go to Dashboard</a
-      >
-      <a
-        href="{% url 'dashboard' %}"
-        class="btn btn-outline-light btn-lg fw-bold px-4"
-        >Manage Vehicles</a
-      >
-      {% else %}
-      <a href="{% url 'login' %}" class="btn btn-light btn-lg fw-bold px-4"
-        >Login</a
-      >
-      <a
-        href="{% url 'register' %}"
-        class="btn btn-outline-light btn-lg fw-bold px-4"
-        >Register</a
-      >
-      {% endif %}
+{% block public_content %}
+<!-- 1. Hero Section -->
+<section class="rr-landing-hero">
+  <div class="container" style="max-width: 1200px;">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="rr-hero-eyebrow">
+          <i data-lucide="car-front" style="width:14px;height:14px;"></i>
+          <span>RideRegistry</span>
+        </div>
+        <h1 class="rr-hero-title">Vehicle Registration. Simplified.</h1>
+        <p class="rr-hero-subtitle">
+          Manage vehicle records, registration details and ownership information in one place.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'register' %}" class="btn-rr-primary px-4 py-2" style="font-size:14.5px;">
+            <span>Get Started</span>
+            <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+          </a>
+          <a href="{% url 'login' %}" class="btn-rr-secondary px-4 py-2" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:#FFFFFF;font-size:14.5px;">
+            <span>Sign in</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="rr-hero-visual">
+          <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom" style="border-color:rgba(255,255,255,0.1) !important;">
+            <div class="d-flex align-items-center gap-2">
+              <span class="rr-brand-mark" style="width:28px;height:28px;">
+                <i data-lucide="car-front" style="width:15px;height:15px;"></i>
+              </span>
+              <span class="fw-semibold" style="font-size:14px;">Dashboard Overview</span>
+            </div>
+            <span class="small" style="color:#94A3B8;">Sample Preview</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);">
+                <div class="small" style="color:#94A3B8;">Total Vehicles</div>
+                <div class="fs-3 fw-bold text-white" style="font-variant-numeric:tabular-nums;">24</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);">
+                <div class="small" style="color:#94A3B8;">Active Registrations</div>
+                <div class="fs-3 fw-bold text-white" style="font-variant-numeric:tabular-nums;">19</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-semibold text-white">Recent Entries</span>
+              <span class="small" style="color:#94A3B8;">Car &middot; Bike &middot; Truck</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center py-1 small" style="color:#CBD5E1;">
+              <span>MH12AB1024 &middot; Hyundai Creta</span>
+              <span class="rr-badge rr-badge-success">Active</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center py-1 small" style="color:#CBD5E1;">
+              <span>KA01XY4410 &middot; Royal Enfield Classic</span>
+              <span class="rr-badge rr-badge-success">Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
+
+<!-- 2. Features Section -->
+<section id="features" class="rr-section">
+  <div class="container" style="max-width: 1200px;">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="rr-feature-card">
+          <div class="rr-feature-icon">
+            <i data-lucide="file-text" style="width:20px;height:20px;"></i>
+          </div>
+          <h2 class="h6 fw-semibold mb-2">Vehicle Records</h2>
+          <p class="small mb-0" style="color:var(--rr-muted);line-height:1.6;">
+            Manage registration details, vehicle specifications and owner information.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="rr-feature-card">
+          <div class="rr-feature-icon">
+            <i data-lucide="search" style="width:20px;height:20px;"></i>
+          </div>
+          <h2 class="h6 fw-semibold mb-2">Search &amp; Filtering</h2>
+          <p class="small mb-0" style="color:var(--rr-muted);line-height:1.6;">
+            Find vehicle records by registration number, brand and vehicle type.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="rr-feature-card">
+          <div class="rr-feature-icon">
+            <i data-lucide="users" style="width:20px;height:20px;"></i>
+          </div>
+          <h2 class="h6 fw-semibold mb-2">Access Management</h2>
+          <p class="small mb-0" style="color:var(--rr-muted);line-height:1.6;">
+            Manage user accounts and permissions.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Product Preview Section -->
+<section id="preview" class="rr-section rr-section-alt">
+  <div class="container" style="max-width: 1200px;">
+    <h2 class="rr-section-title text-center mb-4">A closer look at RideRegistry</h2>
+
+    <div class="rr-preview-frame">
+      <div class="rr-preview-chrome">
+        <div class="rr-preview-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="rr-preview-url">rideregistry / dashboard</div>
+        <div style="width:42px;"></div>
+      </div>
+
+      <div class="d-flex" style="min-height: 410px;">
+        <div class="d-none d-md-flex flex-column p-3" style="width: 220px; background: var(--rr-navy); color: #CBD5E1; flex-shrink: 0;">
+          <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom" style="border-color:rgba(255,255,255,0.08) !important;">
+            <span class="rr-brand-mark" style="width:26px;height:26px;">
+              <i data-lucide="car-front" style="width:14px;height:14px;"></i>
+            </span>
+            <span class="fw-bold text-white" style="font-size:14px;">RideRegistry</span>
+          </div>
+          <div class="px-2 py-2 rounded mb-1 text-white fw-semibold" style="background:var(--rr-red);font-size:13px;">Dashboard</div>
+          <div class="px-2 py-2 rounded mb-1" style="font-size:13px;">Add Vehicle</div>
+          <div class="px-2 py-2 rounded mb-1" style="font-size:13px;">Manage Vehicles</div>
+          <div class="px-2 py-2 rounded" style="font-size:13px;">Manage Users</div>
+        </div>
+
+        <div class="flex-grow-1 p-3 p-md-4" style="background: var(--rr-bg);">
+          <div class="row g-3 mb-3">
+            <div class="col-4">
+              <div class="rr-stat-card py-2 px-3">
+                <div>
+                  <div class="rr-stat-label" style="font-size:11.5px;">Total Vehicles</div>
+                  <div class="fw-bold" style="font-size:22px;">24</div>
+                </div>
+                <div class="rr-stat-icon red" style="width:34px;height:34px;">
+                  <i data-lucide="car" style="width:16px;height:16px;"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="rr-stat-card py-2 px-3">
+                <div>
+                  <div class="rr-stat-label" style="font-size:11.5px;">Active Vehicles</div>
+                  <div class="fw-bold" style="font-size:22px;">19</div>
+                </div>
+                <div class="rr-stat-icon green" style="width:34px;height:34px;">
+                  <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+                </div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="rr-stat-card py-2 px-3">
+                <div>
+                  <div class="rr-stat-label" style="font-size:11.5px;">Total Users</div>
+                  <div class="fw-bold" style="font-size:22px;">8</div>
+                </div>
+                <div class="rr-stat-icon navy" style="width:34px;height:34px;">
+                  <i data-lucide="users" style="width:16px;height:16px;"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rr-card">
+            <div class="rr-card-header py-2 px-3">
+              <span class="fw-semibold" style="font-size:13.5px;">Registered Vehicles</span>
+              <span class="btn-rr-primary py-1 px-2" style="font-size:12px;">+ Add Vehicle</span>
+            </div>
+            <div class="table-responsive">
+              <table class="rr-table" style="font-size:12.5px;">
+                <thead>
+                  <tr>
+                    <th>Registration Number</th>
+                    <th>Owner</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                    <th>Vehicle Type</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="rr-reg-pill">MH12AB1024</span></td>
+                    <td>Sample Owner A</td>
+                    <td>Hyundai</td>
+                    <td>Creta</td>
+                    <td><span class="rr-badge rr-badge-navy">Car</span></td>
+                    <td><span class="rr-badge rr-badge-success">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="rr-reg-pill">KA01XY4410</span></td>
+                    <td>Sample Owner B</td>
+                    <td>Royal Enfield</td>
+                    <td>Classic 350</td>
+                    <td><span class="rr-badge rr-badge-navy">Bike</span></td>
+                    <td><span class="rr-badge rr-badge-success">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="rr-reg-pill">DL04TR8821</span></td>
+                    <td>Sample Owner C</td>
+                    <td>Tata Motors</td>
+                    <td>Prima</td>
+                    <td><span class="rr-badge rr-badge-navy">Truck</span></td>
+                    <td><span class="rr-badge rr-badge-muted">Inactive</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Footer -->
+<footer class="rr-footer">
+  <div class="container" style="max-width: 1200px;">
+    <div class="row align-items-center justify-content-between g-3 pb-4 border-bottom" style="border-color:rgba(255,255,255,0.1) !important;">
+      <div class="col-md-5">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="rr-brand-mark" style="width:28px;height:28px;">
+            <i data-lucide="car-front" style="width:15px;height:15px;"></i>
+          </span>
+          <span class="fw-bold text-white fs-6">RideRegistry</span>
+        </div>
+        <p class="small mb-0" style="color:#94A3B8;">Vehicle Registration Management</p>
+      </div>
+
+      <div class="col-md-7 d-flex flex-wrap justify-content-md-end gap-4">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'home' %}#features">Features</a>
+        <a href="{% url 'login' %}">Sign in</a>
+        <a href="{% url 'register' %}">Create account</a>
+      </div>
+    </div>
+
+    <div class="pt-3 small" style="color:#94A3B8;">
+      &copy; 2026 RideRegistry. All rights reserved.
+    </div>
+  </div>
+</footer>
 {% endblock %}

@@ -1,311 +1,199 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Vehicle Registration System</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-
-<style>
-
-:root{
---primary-bg-grad:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);
---sidebar-bg:rgba(255,255,255,0.7);
---accent-color:#4f46e5;
---accent-hover:#4338ca;
---text-main:#1f2937;
---text-muted:#6b7280;
-}
-
-body{
-background-image:var(--primary-bg-grad);
-background-attachment:fixed;
-font-family:"Inter",sans-serif;
-color:var(--text-main);
-overflow-x:hidden;
-min-height:100vh;
-}
-
-.glass-effect{
-background:rgba(255,255,255,0.65)!important;
-backdrop-filter:blur(12px)!important;
--webkit-backdrop-filter:blur(12px)!important;
-border:1px solid rgba(255,255,255,0.5)!important;
-}
-
-#sidebar{
-min-width:250px;
-max-width:250px;
-min-height:100vh;
-background:var(--sidebar-bg);
-backdrop-filter:blur(15px);
-border-right:1px solid rgba(255,255,255,0.4);
-transition:all .3s;
-box-shadow:2px 0 15px rgba(0,0,0,.03);
-}
-
-#sidebar .sidebar-header{
-padding:24px;
-font-weight:800;
-font-size:1.35rem;
-color:var(--accent-color);
-display:flex;
-align-items:center;
-gap:12px;
-text-shadow:0 2px 4px rgba(79,70,229,.2);
-}
-
-#sidebar ul.components{
-padding:10px 0;
-}
-
-#sidebar ul li a{
-margin:8px 16px;
-border-radius:10px;
-padding:12px 16px;
-font-size:1rem;
-display:flex;
-align-items:center;
-gap:12px;
-color:#4b5563;
-text-decoration:none;
-transition:all .2s cubic-bezier(.4,0,.2,1);
-font-weight:500;
-}
-
-#sidebar ul li a:hover,
-#sidebar ul li.active>a{
-color:#fff;
-background:linear-gradient(135deg,var(--accent-color)0%,#818cf8 100%);
-box-shadow:0 4px 10px rgba(79,70,229,.3);
-}
-
-#content{
-width:100%;
-display:flex;
-flex-direction:column;
-min-height:100vh;
-}
-
-.top-navbar{
-background:rgba(255,255,255,.85);
-backdrop-filter:blur(10px);
-padding:15px 30px;
-box-shadow:0 2px 10px rgba(0,0,0,.05);
-border-bottom:1px solid rgba(0,0,0,.05);
-}
-
-.navbar-brand-style{
-font-size:1.5rem;
-font-weight:900;
-color:#d12e2e;
-text-decoration:none;
-letter-spacing:-.5px;
-}
-
-.navbar-brand-style span{
-color:#1f2937;
-}
-
-.content-area{
-padding:10px 30px 40px;
-flex:1;
-}
-
-.vehicle-card{
-border:none;
-border-radius:16px;
-overflow:hidden;
-box-shadow:0 4px 15px rgba(0,0,0,.04);
-transition:all .3s;
-background:#fff;
-}
-
-.vehicle-card:hover{
-transform:translateY(-5px);
-box-shadow:0 15px 30px rgba(0,0,0,.1);
-}
-
-.vehicle-image{
-height:220px;
-object-fit:cover;
-width:100%;
-background:#f1f5f9;
-}
-
-.btn-modern{
-border-radius:8px;
-font-weight:500;
-padding:8px 16px;
-transition:all .2s;
-}
-
-.btn-primary-modern{
-background-color:#d12e2e;
-border:none;
-color:#fff;
-}
-
-.btn-primary-modern:hover{
-background-color:#b52222;
-}
-
-@media(max-width:768px){
-#sidebar{
-margin-left:-250px;
-position:absolute;
-z-index:999;
-}
-
-#sidebar.active{
-margin-left:0;
-}
-}
-
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RideRegistry — Vehicle Registration Platform{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/rideregistry.css' %}" />
+  {% block extra_head %}{% endblock %}
 </head>
-
 <body>
+  {% with url_name=request.resolver_match.url_name|default:'' %}
+  {% if user.is_authenticated and url_name != 'home' and url_name != 'login' and url_name != 'register' %}
+  <div class="rr-shell">
+    <div id="rrSidebarBackdrop" class="rr-sidebar-backdrop"></div>
+    <aside id="rrSidebar" class="rr-sidebar" aria-label="Main navigation">
+      <a href="{% url 'dashboard' %}" class="rr-sidebar-brand">
+        <span class="rr-brand-mark">
+          <i data-lucide="car-front" style="width:18px;height:18px;"></i>
+        </span>
+        <span>RideRegistry</span>
+      </a>
 
-<div class="d-flex">
+      <nav class="rr-sidebar-nav">
+        <div class="rr-nav-section">Workspace</div>
+        <a href="{% url 'dashboard' %}" class="rr-nav-link {% if url_name == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="{% url 'add_vehicle' %}" class="rr-nav-link {% if url_name == 'add_vehicle' %}active{% endif %}">
+          <i data-lucide="plus-circle"></i>
+          <span>Add Vehicle</span>
+        </a>
+        <a href="{% url 'dashboard' %}#vehicles-table" class="rr-nav-link {% if url_name == 'vehicle_detail' or url_name == 'edit_vehicle' or url_name == 'delete_vehicle' %}active{% endif %}">
+          <i data-lucide="car"></i>
+          <span>Manage Vehicles</span>
+        </a>
 
-{% if user.is_authenticated and request.resolver_match and request.resolver_match.url_name == 'dashboard' %}
+        {% if user.is_superuser or is_admin %}
+        <div class="rr-nav-section mt-2">Administration</div>
+        <a href="{% url 'user_management' %}" class="rr-nav-link {% if url_name == 'user_management' %}active{% endif %}">
+          <i data-lucide="users"></i>
+          <span>Manage Users</span>
+        </a>
+        {% endif %}
+      </nav>
 
-<nav id="sidebar">
+      <div class="rr-sidebar-footer">
+        <div class="d-flex align-items-center gap-2">
+          <span class="d-inline-block rounded-circle" style="width:8px;height:8px;background:#22C55E;"></span>
+          <span>Signed in as <strong class="text-white">{{ user.username }}</strong></span>
+        </div>
+      </div>
+    </aside>
 
-<div class="sidebar-header">
-<i class="fa-solid fa-car-side"></i> RideRegistry
-</div>
+    <div class="rr-main">
+      <header class="rr-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button type="button" id="rrSidebarToggle" class="btn-rr-secondary d-lg-none px-2 py-1" aria-label="Toggle navigation">
+            <i data-lucide="menu" style="width:18px;height:18px;"></i>
+          </button>
+          <h1 class="rr-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
 
-<ul class="list-unstyled components">
+        <div class="d-flex align-items-center gap-3">
+          <div class="dropdown">
+            <button class="btn-rr-secondary dropdown-toggle py-1 px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i data-lucide="user-circle" style="width:16px;height:16px;"></i>
+              <span class="d-none sm-inline d-sm-inline">{{ user.get_full_name|default:user.username }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-color:var(--rr-border) !important; font-size:13.5px;">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+                <div class="text-muted small">{{ user.email|default:"No email set" }}</div>
+              </li>
+              <li><a class="dropdown-item py-2" href="{% url 'dashboard' %}">Dashboard</a></li>
+              <li><a class="dropdown-item py-2" href="{% url 'add_vehicle' %}">Add Vehicle</a></li>
+              {% if user.is_superuser or is_admin %}
+              <li><a class="dropdown-item py-2" href="{% url 'user_management' %}">Manage Users</a></li>
+              {% endif %}
+            </ul>
+          </div>
 
-<li class="{% if 'dashboard' in request.path %}active{% endif %}">
-<a href="{% url 'dashboard' %}">
-<i class="fa-solid fa-chart-line"></i> Dashboard
-</a>
-</li>
+          <form action="{% url 'logout' %}" method="post" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn-rr-danger-outline">
+              <i data-lucide="log-out" style="width:15px;height:15px;"></i>
+              <span class="d-none d-sm-inline">Logout</span>
+            </button>
+          </form>
+        </div>
+      </header>
 
-<li>
-<a href="#" data-bs-toggle="modal" data-bs-target="#addVehicleModal">
-<i class="fa-solid fa-plus-circle"></i> Add Vehicle
-</a>
-</li>
+      <main class="rr-content">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3" role="alert" style="font-size:13.5px;">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
 
-{% if user.is_superuser %}
-<li class="{% if 'user' in request.path %}active{% endif %}">
-<a href="{% url 'user_management' %}">
-<i class="fa-solid fa-users-cog"></i> Manage Users
-</a>
-</li>
-{% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
 
-</ul>
+  {% else %}
+  <header class="rr-public-nav navbar navbar-expand-md">
+    <div class="container" style="max-width: 1200px;">
+      <a href="{% url 'home' %}" class="rr-public-brand">
+        <span class="rr-brand-mark">
+          <i data-lucide="car-front" style="width:18px;height:18px;"></i>
+        </span>
+        <span>RideRegistry</span>
+      </a>
 
-</nav>
+      <button class="navbar-toggler border-0 p-1" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <i data-lucide="menu" style="width:20px;height:20px;color:var(--rr-navy);"></i>
+      </button>
 
-{% endif %}
+      <div class="collapse navbar-collapse" id="publicNavbar">
+        <ul class="navbar-nav mx-auto mb-2 mb-md-0 gap-md-3">
+          <li class="nav-item">
+            <a class="nav-link rr-pub-link" href="{% url 'home' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link rr-pub-link" href="{% url 'home' %}#features">Features</a>
+          </li>
+        </ul>
 
-<div id="content">
+        <div class="d-flex align-items-center gap-2">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn-rr-primary">
+              <i data-lucide="layout-dashboard" style="width:15px;height:15px;"></i>
+              <span>Dashboard</span>
+            </a>
+            <form action="{% url 'logout' %}" method="post" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn-rr-secondary">Logout</button>
+            </form>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-rr-secondary">Sign in</a>
+            <a href="{% url 'register' %}" class="btn-rr-primary">Create account</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
 
-<nav class="top-navbar d-flex justify-content-between align-items-center sticky-top">
+  <main>
+    {% if messages %}
+      <div class="container mt-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="font-size:13.5px;">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
 
-<div class="d-flex align-items-center gap-3">
+    {% block public_content %}{% endblock %}
+  </main>
+  {% endif %}
+  {% endwith %}
 
-{% if user.is_authenticated and request.resolver_match and request.resolver_match.url_name == 'dashboard' %}
-<button class="btn btn-light d-md-none" id="sidebarCollapse">
-<i class="fa-solid fa-bars"></i>
-</button>
-{% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
 
-<a href="{% url 'home' %}" class="navbar-brand-style">
-<i class="fa-solid fa-motorcycle me-1"></i>Ride<span>Registry</span>
-</a>
+      const sidebar = document.getElementById("rrSidebar");
+      const toggleBtn = document.getElementById("rrSidebarToggle");
+      const backdrop = document.getElementById("rrSidebarBackdrop");
 
-</div>
+      function closeSidebar() {
+        if (sidebar) sidebar.classList.remove("open");
+        if (backdrop) backdrop.classList.remove("show");
+      }
 
-<div class="d-flex align-items-center gap-3">
-
-{% if user.is_authenticated %}
-
-<a href="{% url 'dashboard' %}" class="btn btn-modern btn-light fw-bold">Dashboard</a>
-
-<span class="text-muted d-none d-md-inline fw-semibold">
-<i class="fa-regular fa-circle-user fa-lg me-2"></i>
-{% if user.first_name %}
-Welcome, {{ user.first_name }}
-{% else %}
-Welcome, {{ user.username }}
-{% endif %}
-</span>
-
-<form action="{% url 'logout' %}" method="post" class="m-0">
-{% csrf_token %}
-<button type="submit" class="btn btn-modern btn-outline-danger btn-sm">
-<i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
-</button>
-</form>
-
-{% else %}
-
-<a href="{% url 'login' %}" class="fw-bold text-dark text-decoration-none">Login</a>
-
-<a href="{% url 'register' %}" class="btn btn-modern btn-primary-modern rounded-pill px-4">Register</a>
-
-{% endif %}
-
-</div>
-
-</nav>
-
-<div class="content-area">
-
-{% if messages %}
-{% for message in messages %}
-
-<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-{{ message }}
-<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-
-{% endfor %}
-{% endif %}
-
-{% block content %}{% endblock %}
-
-</div>
-
-{% if request.resolver_match and request.resolver_match.url_name == 'home' %}
-
-<footer class="bg-white py-4 mt-5 text-center border-top">
-<div class="container text-muted small fw-medium">
-<i class="fa-solid fa-car-side me-2"></i>RideRegistry Platform © 2026. All rights reserved.
-</div>
-</footer>
-
-{% endif %}
-
-</div>
-
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-
-const sbBtn=document.getElementById("sidebarCollapse");
-
-if(sbBtn){
-sbBtn.addEventListener("click",function(){
-document.getElementById("sidebar").classList.toggle("active");
-});
-}
-
-</script>
-
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener("click", function () {
+          sidebar.classList.toggle("open");
+          backdrop.classList.toggle("show");
+        });
+        backdrop.addEventListener("click", closeSidebar);
+      }
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

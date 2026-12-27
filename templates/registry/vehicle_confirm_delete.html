@@ -1,18 +1,36 @@
 {% extends 'base.html' %}
+{% block title %}Delete Vehicle — RideRegistry{% endblock %}
+{% block page_title %}Delete Vehicle{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card p-4 text-center">
-            <h3 class="text-danger mb-4">Delete Vehicle</h3>
-            <p class="lead">Are you sure you want to delete the following vehicle?</p>
-            <p class="fw-bold">{{ vehicle.brand }} {{ vehicle.model_name }} ({{ vehicle.registration_number }})</p>
-            
-            <form method="post" class="mt-4">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-danger px-4">Yes, Delete</button>
-                <a href="{% url 'vehicle_detail' vehicle.id %}" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
-            </form>
-        </div>
+<div class="rr-card mx-auto" style="max-width: 540px;">
+  <div class="rr-card-body p-4 text-center">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:52px;height:52px;background:var(--rr-error-bg);color:var(--rr-error-text);">
+      <i data-lucide="alert-triangle" style="width:24px;height:24px;"></i>
     </div>
+
+    <h2 class="h5 fw-bold mb-2">Confirm Vehicle Deletion</h2>
+    <p class="small mb-3" style="color:var(--rr-muted);">
+      This action permanently removes the vehicle registration and its associated activity logs from the database.
+    </p>
+
+    <div class="p-3 rounded-3 border mb-4 text-start" style="border-color:var(--rr-border) !important; background:#FAFBFD;">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="rr-reg-pill">{{ vehicle.registration_number }}</span>
+        <span class="rr-badge rr-badge-navy">{{ vehicle.vehicle_type }}</span>
+      </div>
+      <div class="fw-semibold mt-2">{{ vehicle.brand }} {{ vehicle.model_name }}</div>
+      <div class="small" style="color:var(--rr-muted);">Owner: {{ vehicle.registered_owner_name|default:vehicle.owner.username }}</div>
+    </div>
+
+    <form method="post" class="d-flex justify-content-center gap-2">
+      {% csrf_token %}
+      <a href="{% url 'vehicle_detail' vehicle.id %}" class="btn-rr-secondary px-4">Cancel</a>
+      <button type="submit" class="btn-rr-primary px-4">
+        <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+        <span>Yes, Delete Vehicle</span>
+      </button>
+    </form>
+  </div>
 </div>
 {% endblock %}

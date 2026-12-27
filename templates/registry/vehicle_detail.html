@@ -1,168 +1,142 @@
-{% extends 'base.html' %} {% block content %}
-<div class="row fade-in">
-  <!-- Left Column: Details -->
-  <div class="col-lg-12 mb-4">
-    <div class="card p-0 border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-      <div
-        class="p-4 d-flex justify-content-between align-items-center bg-white border-bottom"
-      >
-        <div>
-          <h3 class="fw-bold mb-1">
-            {{ vehicle.brand }} {{ vehicle.model_name }}
-          </h3>
+{% extends 'base.html' %}
+{% block title %}{{ vehicle.registration_number }} — RideRegistry{% endblock %}
+{% block page_title %}Vehicle Details{% endblock %}
 
-          <p class="text-muted mb-0">
-            <i class="fa-solid fa-hashtag"></i> {{ vehicle.registration_number }}
-            &nbsp;|&nbsp; <i class="fa-solid fa-palette"></i> {{ vehicle.color }}
-            &nbsp;|&nbsp;
-            <i class="fa-regular fa-calendar"></i>
-            {{ vehicle.year_of_manufacture }}
-          </p>
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <a href="{% url 'dashboard' %}" class="btn-rr-secondary py-1 px-3">
+    <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
+    <span>Back to Dashboard</span>
+  </a>
+
+  <div class="d-flex gap-2">
+    <a href="{% url 'edit_vehicle' vehicle.id %}" class="btn-rr-secondary">
+      <i data-lucide="pencil" style="width:15px;height:15px;"></i>
+      <span>Edit Vehicle</span>
+    </a>
+    <a href="{% url 'delete_vehicle' vehicle.id %}" class="btn-rr-danger-outline">
+      <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+      <span>Delete</span>
+    </a>
+  </div>
+</div>
+
+<div class="rr-card mb-4">
+  <div class="rr-card-header flex-wrap">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="rr-reg-pill">{{ vehicle.registration_number }}</span>
+        {% if vehicle.status == 'Active' %}
+          <span class="rr-badge rr-badge-success">Active</span>
+        {% else %}
+          <span class="rr-badge rr-badge-muted">{{ vehicle.status }}</span>
+        {% endif %}
+      </div>
+      <h2 class="h5 fw-bold mb-0">{{ vehicle.brand }} {{ vehicle.model_name }}</h2>
+    </div>
+    <div class="small" style="color:var(--rr-muted);">
+      Vehicle ID #{{ vehicle.id }}
+    </div>
+  </div>
+
+  <div class="rr-card-body">
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 border" style="border-color:var(--rr-border) !important; background:#FAFBFD;">
+          <div class="small mb-1" style="color:var(--rr-muted);">Vehicle Type</div>
+          <div class="fw-semibold">{{ vehicle.vehicle_type }}</div>
         </div>
-
-        <span
-          class="badge {% if vehicle.status == 'Active' %}bg-success{% else %}bg-secondary{% endif %} fs-6 px-3 py-2 rounded-pill"
-        >
-          {{ vehicle.status }}
-        </span>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 border" style="border-color:var(--rr-border) !important; background:#FAFBFD;">
+          <div class="small mb-1" style="color:var(--rr-muted);">Fuel Type</div>
+          <div class="fw-semibold">{{ vehicle.fuel_type }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 border" style="border-color:var(--rr-border) !important; background:#FAFBFD;">
+          <div class="small mb-1" style="color:var(--rr-muted);">Engine Capacity</div>
+          <div class="fw-semibold">{{ vehicle.engine_capacity }} CC</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 border" style="border-color:var(--rr-border) !important; background:#FAFBFD;">
+          <div class="small mb-1" style="color:var(--rr-muted);">Year / Color</div>
+          <div class="fw-semibold">{{ vehicle.year_of_manufacture }} &middot; {{ vehicle.color }}</div>
+        </div>
       </div>
 
-      <div class="p-4 bg-white">
-        <div class="row g-4">
-          <div class="col-md-6">
-            <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3">
-              <i
-                class="fa-solid fa-id-badge flex-shrink-0 fs-3 text-primary opacity-50"
-              ></i>
-              <div>
-                <small class="text-muted d-block fw-bold text-uppercase"
-                  >Vehicle ID</small
-                >
-                <span class="fw-bold fs-5">#{{ vehicle.id }}</span>
-              </div>
-            </div>
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 border" style="border-color:var(--rr-border) !important;">
+          <div class="small fw-semibold text-uppercase mb-2" style="color:var(--rr-muted);letter-spacing:0.04em;">
+            Registration &amp; Insurance
           </div>
-
-          <div class="col-md-4">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-solid fa-layer-group"></i> Type
-              </small>
-              <span class="fw-semibold">{{ vehicle.vehicle_type }}</span>
+          <div class="row g-2">
+            <div class="col-6">
+              <div class="small" style="color:var(--rr-muted);">Registration Date</div>
+              <div class="fw-medium">{{ vehicle.registration_date|date:"M d, Y" }}</div>
             </div>
-          </div>
-
-          <div class="col-md-4">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-solid fa-gas-pump"></i> Fuel
-              </small>
-              <span class="fw-semibold">{{ vehicle.fuel_type }}</span>
-            </div>
-          </div>
-
-          <div class="col-md-4">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-solid fa-gauge-high"></i> Engine
-              </small>
-              <span class="fw-semibold">{{ vehicle.engine_capacity }} CC</span>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-regular fa-calendar-check"></i> Registered On
-              </small>
-              <span class="fw-semibold">{{ vehicle.registration_date }}</span>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-solid fa-shield-halved"></i> Insurance Expiry
-              </small>
-              <span class="fw-semibold"
-                >{{ vehicle.insurance_expiry_date }}</span
-              >
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-solid fa-address-card"></i> Registered Owner Name
-              </small>
-              <span class="fw-semibold">
-                {{ vehicle.registered_owner_name|default:"Not Provided" }}
-              </span>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-solid fa-phone"></i> Contact Details
-              </small>
-              <span class="fw-semibold">
-                {{ vehicle.owner_contact_number|default:"Not Provided" }}
-              </span>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-solid fa-envelope"></i> Owner Email
-              </small>
-              <span class="fw-semibold">
-                {{ vehicle.owner_email|default:"Not Provided" }}
-              </span>
-            </div>
-          </div>
-
-          <div class="col-12">
-            <div class="p-3 bg-light rounded-3">
-              <small class="text-muted d-block fw-bold text-uppercase mb-1">
-                <i class="fa-solid fa-map-location-dot"></i> Logged Address
-              </small>
-              <span class="fw-semibold">
-                {{ vehicle.owner_address|default:"Not Provided" }}
-              </span>
+            <div class="col-6">
+              <div class="small" style="color:var(--rr-muted);">Insurance Expiry</div>
+              <div class="fw-medium">{{ vehicle.insurance_expiry_date|date:"M d, Y" }}</div>
             </div>
           </div>
         </div>
+      </div>
 
-        <div
-          class="mt-4 pt-4 border-top d-flex justify-content-between align-items-center"
-        >
-          <a
-            href="{% url 'dashboard' %}"
-            class="btn btn-modern d-flex align-items-center gap-2"
-          >
-            <i class="fa-solid fa-arrow-left"></i> Back
-          </a>
-
-          <div class="d-flex gap-2">
-            <a
-              href="{% url 'edit_vehicle' vehicle.id %}"
-              class="btn btn-modern btn-outline-primary px-4 fw-bold"
-            >
-              Edit <i class="fa-solid fa-pen-to-square ms-1"></i>
-            </a>
-
-            <a
-              href="{% url 'delete_vehicle' vehicle.id %}"
-              class="btn btn-modern btn-outline-danger px-4 fw-bold"
-            >
-              Delete <i class="fa-solid fa-trash ms-1"></i>
-            </a>
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 border" style="border-color:var(--rr-border) !important;">
+          <div class="small fw-semibold text-uppercase mb-2" style="color:var(--rr-muted);letter-spacing:0.04em;">
+            Registered Owner
           </div>
+          <div class="fw-semibold">{{ vehicle.registered_owner_name|default:"Not provided" }}</div>
+          <div class="small mt-1" style="color:var(--rr-muted);">
+            {{ vehicle.owner_email|default:"No email" }} &middot; {{ vehicle.owner_contact_number|default:"No phone" }}
+          </div>
+          {% if vehicle.owner_address %}
+            <div class="small mt-1" style="color:var(--rr-muted);">{{ vehicle.owner_address }}</div>
+          {% endif %}
         </div>
       </div>
     </div>
   </div>
+</div>
+
+<!-- Audit Logs -->
+<div class="rr-card">
+  <div class="rr-card-header">
+    <h3 class="h6 fw-semibold mb-0">Activity Log</h3>
+    <span class="rr-badge rr-badge-navy">{{ logs|length }} event{{ logs|length|pluralize }}</span>
+  </div>
+  {% if logs %}
+  <div class="table-responsive">
+    <table class="rr-table">
+      <thead>
+        <tr>
+          <th>Action</th>
+          <th>Performed By</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>
+            <span class="rr-badge {% if log.action == 'Created' %}rr-badge-success{% elif log.action == 'Updated' %}rr-badge-warning{% else %}rr-badge-danger{% endif %}">
+              {{ log.action }}
+            </span>
+          </td>
+          <td>{{ log.performed_by.username|default:"System" }}</td>
+          <td style="color:var(--rr-muted);">{{ log.action_date|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-4 text-center small" style="color:var(--rr-muted);">
+    No activity logs recorded for this vehicle yet.
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

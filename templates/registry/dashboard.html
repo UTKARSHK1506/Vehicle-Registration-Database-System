@@ -1,442 +1,246 @@
-{% extends 'base.html' %} {% load crispy_forms_tags %} {% block content %}
-<div class="fade-in">
-  <!-- Quick Stats -->
-  <div class="row mb-4">
-    <div class="col-md-4 mb-3">
-      <div class="stat-card">
-        <div class="stat-icon bg-icon-primary">
-          <i class="fa-solid fa-car"></i>
-        </div>
-        <div>
-          <h6 class="text-muted mb-1">Total Vehicles</h6>
-          <h3 class="mb-0 fw-bold">{{ stats.total_vehicles }}</h3>
-        </div>
-      </div>
-    </div>
+{% extends 'base.html' %}
+{% block title %}Dashboard — RideRegistry{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 
-    <div class="col-md-4 mb-3">
-      <div class="stat-card">
-        <div class="stat-icon bg-icon-success">
-          <i class="fa-solid fa-check-circle"></i>
-        </div>
-        <div>
-          <h6 class="text-muted mb-1">Active Vehicles</h6>
-          <h3 class="mb-0 fw-bold">{{ stats.active_vehicles }}</h3>
-        </div>
+{% block content %}
+<!-- Statistics -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 {% if is_admin %}col-lg-4{% else %}col-lg-6{% endif %}">
+    <div class="rr-stat-card">
+      <div>
+        <div class="rr-stat-label">Total Vehicles</div>
+        <div class="rr-stat-value">{{ stats.total_vehicles }}</div>
+      </div>
+      <div class="rr-stat-icon red">
+        <i data-lucide="car" style="width:20px;height:20px;"></i>
       </div>
     </div>
-
-    {% if is_admin %}
-    <div class="col-md-4 mb-3">
-      <div class="stat-card">
-        <div class="stat-icon bg-icon-warning">
-          <i class="fa-solid fa-users"></i>
-        </div>
-        <div>
-          <h6 class="text-muted mb-1">Total Users</h6>
-          <h3 class="mb-0 fw-bold">{{ stats.total_users }}</h3>
-        </div>
-      </div>
-    </div>
-    {% endif %}
   </div>
 
-  <!-- Search & Filter -->
-  <div class="card p-3 mb-4 border-0 shadow-sm rounded-4 bg-white">
-    <form method="GET" class="row g-2 align-items-end">
-      <div class="col-md-4">
-        <label class="form-label text-muted small fw-bold mb-1">Search</label>
-        <div class="input-group">
-          <span class="input-group-text bg-white">
-            <i class="fa-solid fa-search text-muted"></i>
-          </span>
-          <input
-            type="text"
-            name="q"
-            class="form-control"
-            placeholder="Brand, Model..."
-            value="{{ request.GET.q }}"
-          />
-        </div>
+  <div class="col-sm-6 {% if is_admin %}col-lg-4{% else %}col-lg-6{% endif %}">
+    <div class="rr-stat-card">
+      <div>
+        <div class="rr-stat-label">Active Vehicles</div>
+        <div class="rr-stat-value">{{ stats.active_vehicles }}</div>
+      </div>
+      <div class="rr-stat-icon green">
+        <i data-lucide="check-circle-2" style="width:20px;height:20px;"></i>
+      </div>
+    </div>
+  </div>
+
+  {% if is_admin %}
+  <div class="col-sm-12 col-lg-4">
+    <div class="rr-stat-card">
+      <div>
+        <div class="rr-stat-label">Total Users</div>
+        <div class="rr-stat-value">{{ stats.total_users }}</div>
+      </div>
+      <div class="rr-stat-icon navy">
+        <i data-lucide="users" style="width:20px;height:20px;"></i>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Vehicle Management -->
+<div id="vehicles-table" class="rr-card">
+  <div class="rr-card-header flex-wrap">
+    <div>
+      <h2 class="h6 fw-semibold mb-0">Registered Vehicles</h2>
+      <div class="small" style="color:var(--rr-muted);">
+        Showing {{ vehicles.paginator.count }} record{{ vehicles.paginator.count|pluralize }}
+      </div>
+    </div>
+    <a href="{% url 'add_vehicle' %}" class="btn-rr-primary">
+      <i data-lucide="plus" style="width:16px;height:16px;"></i>
+      <span>Add Vehicle</span>
+    </a>
+  </div>
+
+  <div class="p-3 border-bottom" style="background-color:#FAFBFD;border-color:var(--rr-border) !important;">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4 col-lg-4">
+        <label for="filterSearch" class="form-label small text-muted mb-1">Search</label>
+        <input
+          type="text"
+          id="filterSearch"
+          name="q"
+          class="form-control"
+          placeholder="Reg no., brand, model, or owner..."
+          value="{{ current_q }}"
+        />
       </div>
 
-      <div class="col-md-3">
-        <label class="form-label text-muted small fw-bold mb-1">Brand</label>
-        <select name="brand" class="form-select">
+      <div class="col-6 col-md-2 col-lg-2">
+        <label for="filterBrand" class="form-label small text-muted mb-1">Brand</label>
+        <select id="filterBrand" name="brand" class="form-select">
           <option value="">All Brands</option>
           {% for b in brands_available %}
-          <option
-            value="{{ b }}"
-            {%
-            if
-            request.GET.brand=""
-            ="b"
-            %}selected{%
-            endif
-            %}
-          >
-            {{ b }}
-          </option>
+            <option value="{{ b }}" {% if current_brand == b %}selected{% endif %}>{{ b }}</option>
           {% endfor %}
         </select>
       </div>
 
-      <div class="col-md-3">
-        <label class="form-label text-muted small fw-bold mb-1"
-          >Vehicle Type</label
-        >
-        <select name="type" class="form-select">
+      <div class="col-6 col-md-2 col-lg-2">
+        <label for="filterType" class="form-label small text-muted mb-1">Vehicle Type</label>
+        <select id="filterType" name="type" class="form-select">
           <option value="">All Types</option>
           {% for t in types_available %}
-          <option
-            value="{{ t }}"
-            {%
-            if
-            request.GET.type=""
-            ="t"
-            %}selected{%
-            endif
-            %}
-          >
-            {{ t }}
-          </option>
+            <option value="{{ t }}" {% if current_type == t %}selected{% endif %}>{{ t }}</option>
           {% endfor %}
         </select>
       </div>
 
-      <div class="col-md-2 d-flex gap-2">
-        <button class="btn btn-modern btn-primary-modern w-100" type="submit">
-          Filter
+      <div class="col-md-2 col-lg-2">
+        <label for="filterSort" class="form-label small text-muted mb-1">Sort By</label>
+        <select id="filterSort" name="sort" class="form-select">
+          <option value="-created_at" {% if current_sort == '-created_at' %}selected{% endif %}>Newest First</option>
+          <option value="created_at" {% if current_sort == 'created_at' %}selected{% endif %}>Oldest First</option>
+          <option value="-registration_date" {% if current_sort == '-registration_date' %}selected{% endif %}>Reg. Date (New)</option>
+          <option value="registration_date" {% if current_sort == 'registration_date' %}selected{% endif %}>Reg. Date (Old)</option>
+          <option value="brand" {% if current_sort == 'brand' %}selected{% endif %}>Brand (A–Z)</option>
+          <option value="-brand" {% if current_sort == '-brand' %}selected{% endif %}>Brand (Z–A)</option>
+          <option value="status" {% if current_sort == 'status' %}selected{% endif %}>Status</option>
+        </select>
+      </div>
+
+      <div class="col-md-2 col-lg-2 d-flex gap-2">
+        <button type="submit" class="btn-rr-primary flex-grow-1">
+          <i data-lucide="filter" style="width:14px;height:14px;"></i>
+          <span>Apply</span>
         </button>
+        {% if has_filters %}
+          <a href="{% url 'dashboard' %}" class="btn-rr-secondary px-2" title="Clear filters" aria-label="Clear filters">
+            <i data-lucide="x" style="width:16px;height:16px;"></i>
+          </a>
+        {% endif %}
       </div>
     </form>
   </div>
 
-  <!-- Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="mb-0 fw-bold">Vehicle List</h4>
-    <button
-      class="btn btn-modern btn-danger text-nowrap rounded-pill px-4"
-      data-bs-toggle="modal"
-      data-bs-target="#addVehicleModal"
-    >
-      <i class="fa-solid fa-plus me-1"></i> Add Vehicle
-    </button>
+  {% if vehicles %}
+  <div class="table-responsive">
+    <table class="rr-table">
+      <thead>
+        <tr>
+          <th>Registration Number</th>
+          <th>Owner</th>
+          <th>Brand</th>
+          <th>Model</th>
+          <th>Vehicle Type</th>
+          <th>Registration Date</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vehicle in vehicles %}
+        <tr>
+          <td>
+            <a href="{% url 'vehicle_detail' vehicle.id %}" class="rr-reg-pill text-decoration-none">
+              {{ vehicle.registration_number }}
+            </a>
+          </td>
+          <td>
+            <div class="fw-medium">{{ vehicle.registered_owner_name|default:vehicle.owner.username }}</div>
+            {% if vehicle.owner_contact_number %}
+              <div class="small" style="color:var(--rr-muted);">{{ vehicle.owner_contact_number }}</div>
+            {% endif %}
+          </td>
+          <td class="fw-medium">{{ vehicle.brand }}</td>
+          <td>{{ vehicle.model_name }}</td>
+          <td>
+            <span class="rr-badge rr-badge-navy">{{ vehicle.vehicle_type }}</span>
+          </td>
+          <td style="font-variant-numeric:tabular-nums;">{{ vehicle.registration_date|date:"M d, Y" }}</td>
+          <td>
+            {% if vehicle.status == 'Active' %}
+              <span class="rr-badge rr-badge-success">Active</span>
+            {% else %}
+              <span class="rr-badge rr-badge-muted">{{ vehicle.status }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="{% url 'vehicle_detail' vehicle.id %}" class="btn-rr-secondary px-2 py-1" title="View details" aria-label="View {{ vehicle.registration_number }}">
+                <i data-lucide="eye" style="width:14px;height:14px;"></i>
+              </a>
+              <a href="{% url 'edit_vehicle' vehicle.id %}" class="btn-rr-secondary px-2 py-1" title="Edit vehicle" aria-label="Edit {{ vehicle.registration_number }}">
+                <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+              </a>
+              <a href="{% url 'delete_vehicle' vehicle.id %}" class="btn-rr-danger-outline px-2 py-1" title="Delete vehicle" aria-label="Delete {{ vehicle.registration_number }}">
+                <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 
-  <!-- Vehicles Grid -->
-  <div class="row">
-    {% for vehicle in vehicles %}
-
-    <div class="col-lg-4 col-md-6 mb-4">
-      <div class="vehicle-card h-100 d-flex flex-column">
-        <div class="p-3 d-flex flex-column flex-grow-1">
-          <div class="d-flex justify-content-between align-items-start mb-2">
-            <h5 class="fw-bold mb-0 text-truncate">
-              {{ vehicle.brand }} {{ vehicle.model_name }}
-            </h5>
-
-            <span
-              class="badge {% if vehicle.status == 'Active' %}bg-success{% else %}bg-secondary{% endif %} rounded-pill"
-            >
-              {{ vehicle.status }}
-            </span>
-          </div>
-
-          <p class="text-muted small mb-3">
-            <i class="fa-solid fa-hashtag"></i> {{ vehicle.registration_number }}
-            &nbsp;|&nbsp; <i class="fa-solid fa-calendar"></i>
-            {{ vehicle.year_of_manufacture }}
-          </p>
-
-          <p class="text-muted small mb-3">
-            <i class="fa-solid fa-palette"></i> {{ vehicle.color }}
-            &nbsp;|&nbsp; <i class="fa-solid fa-user"></i>
-            {{ vehicle.registered_owner_name }}
-          </p>
-
-          <div
-            class="d-flex gap-2 mb-3 mt-auto flex-wrap"
-            style="font-size: 0.85rem"
-          >
-            <span
-              class="bg-light px-2 py-1 rounded text-muted fw-semibold border"
-            >
-              <i class="fa-solid fa-gas-pump"></i> {{ vehicle.fuel_type }}
-            </span>
-
-            <span
-              class="bg-light px-2 py-1 rounded text-muted fw-semibold border"
-            >
-              <i class="fa-solid fa-layer-group"></i> {{ vehicle.vehicle_type }}
-            </span>
-          </div>
-
-          <div class="d-flex gap-2 mt-2 pt-2 border-top">
-            <a
-              href="{% url 'vehicle_detail' vehicle.id %}"
-              class="btn btn-sm btn-outline-danger w-100 fw-bold rounded-pill"
-            >
-              View
-            </a>
-
-            <a
-              href="{% url 'edit_vehicle' vehicle.id %}"
-              class="btn btn-sm btn-light w-100 fw-bold rounded-pill border"
-            >
-              Edit
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {% empty %}
-
-    <div class="col-12 py-5 text-center text-muted">
-      <i class="fa-solid fa-car-tunnel fa-3x mb-3 text-light"></i>
-      <h5>No vehicles found</h5>
-      <p>Try adding a new vehicle or adjusting your filters.</p>
-    </div>
-
-    {% endfor %}
-  </div>
-
-  <!-- Pagination -->
   {% if vehicles.has_other_pages %}
+  <div class="p-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2" style="border-color:var(--rr-border) !important;">
+    <div class="small" style="color:var(--rr-muted);">
+      Page {{ vehicles.number }} of {{ vehicles.paginator.num_pages }}
+    </div>
+    <nav aria-label="Vehicle pagination">
+      <ul class="pagination rr-pagination mb-0">
+        {% if vehicles.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ vehicles.previous_page_number }}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}{% if current_brand %}&brand={{ current_brand|urlencode }}{% endif %}{% if current_type %}&type={{ current_type|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort|urlencode }}{% endif %}" aria-label="Previous">
+              &laquo;
+            </a>
+          </li>
+        {% endif %}
 
-  <nav class="mt-4 border-top pt-4">
-    <ul class="pagination justify-content-center">
-      {% if vehicles.has_previous %}
-      <li class="page-item">
-        <a class="page-link" href="?page={{ vehicles.previous_page_number }}">
-          <i class="fa-solid fa-chevron-left"></i>
-        </a>
-      </li>
-      {% endif %} {% for num in vehicles.paginator.page_range %}
+        {% for num in vehicles.paginator.page_range %}
+          <li class="page-item {% if vehicles.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}{% if current_brand %}&brand={{ current_brand|urlencode }}{% endif %}{% if current_type %}&type={{ current_type|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort|urlencode }}{% endif %}">
+              {{ num }}
+            </a>
+          </li>
+        {% endfor %}
 
-      <li class="page-item {% if vehicles.number == num %}active{% endif %}">
-        <a
-          class="page-link {% if vehicles.number != num %}text-danger{% endif %}"
-          {%
-          if
-          vehicles.number=""
-          ="num"
-          %}
-          style="background-color: #d12e2e; border-color: #d12e2e"
-          {%
-          endif
-          %}
-          href="?page={{ num }}"
-        >
-          {{ num }}
-        </a>
-      </li>
+        {% if vehicles.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ vehicles.next_page_number }}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}{% if current_brand %}&brand={{ current_brand|urlencode }}{% endif %}{% if current_type %}&type={{ current_type|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort|urlencode }}{% endif %}" aria-label="Next">
+              &raquo;
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
 
-      {% endfor %} {% if vehicles.has_next %}
-      <li class="page-item">
-        <a class="page-link" href="?page={{ vehicles.next_page_number }}">
-          <i class="fa-solid fa-chevron-right"></i>
-        </a>
-      </li>
-      {% endif %}
-    </ul>
-  </nav>
-
+  {% else %}
+  <div class="p-5 text-center">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:56px;height:56px;background:var(--rr-red-soft);color:var(--rr-red);">
+      <i data-lucide="car-front" style="width:26px;height:26px;"></i>
+    </div>
+    {% if has_filters %}
+      <h3 class="h6 fw-semibold mb-1">No matching vehicles found</h3>
+      <p class="small mb-3" style="color:var(--rr-muted);">
+        Try adjusting your search terms or clearing the active filters.
+      </p>
+      <a href="{% url 'dashboard' %}" class="btn-rr-secondary">
+        <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i>
+        <span>Reset Filters</span>
+      </a>
+    {% else %}
+      <h3 class="h6 fw-semibold mb-1">No vehicles registered yet</h3>
+      <p class="small mb-3" style="color:var(--rr-muted);">
+        Get started by registering your first vehicle in RideRegistry.
+      </p>
+      <a href="{% url 'add_vehicle' %}" class="btn-rr-primary">
+        <i data-lucide="plus" style="width:15px;height:15px;"></i>
+        <span>Add Your First Vehicle</span>
+      </a>
+    {% endif %}
+  </div>
   {% endif %}
 </div>
-
-<style>
-  .reg-top-field .form-label {
-    min-height: 3.2rem;
-    display: flex;
-    align-items: flex-end;
-  }
-
-  .reg-top-field input.form-control,
-  .reg-top-field textarea.form-control {
-    height: 48px;
-  }
-
-  .reg-top-field textarea.form-control {
-    min-height: 48px;
-    resize: none;
-  }
-</style>
-
-<!-- Add Vehicle Modal -->
-<div
-  class="modal fade"
-  id="addVehicleModal"
-  tabindex="-1"
-  aria-labelledby="addVehicleModalLabel"
-  aria-hidden="true"
->
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content border-0 rounded-3 shadow-lg">
-      <div class="modal-header border-bottom-0 pb-0">
-        <h5 class="modal-title fw-bold" id="addVehicleModalLabel">
-          Add New Vehicle
-        </h5>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <form method="post" action="{% url 'add_vehicle' %}">
-          {% csrf_token %}
-          <div class="row">
-            <hr class="mt-2 mb-3" />
-            <h6 class="fw-bold mb-3">
-              <i class="fa-solid fa-address-card text-muted me-2"></i
-              >Registration Details
-            </h6>
-            <div class="col-md-3 mb-3 reg-top-field">
-              {{ form.registered_owner_name|as_crispy_field }}
-            </div>
-            <div class="col-md-3 mb-3 reg-top-field">
-              {{ form.owner_email|as_crispy_field }}
-            </div>
-            <div class="col-md-3 mb-3 reg-top-field">
-              {{ form.owner_contact_number|as_crispy_field }}
-            </div>
-            <div class="col-md-3 mb-3 reg-top-field">
-              {{ form.owner_address|as_crispy_field }}
-            </div>
-
-            <hr class="mt-2 mb-3" />
-            <h6 class="fw-bold mb-3">
-              <i class="fa-solid fa-car text-muted me-2"></i>Vehicle Specs
-            </h6>
-            <div class="col-md-6 mb-3">
-              {{ form.vehicle_type|as_crispy_field }}
-            </div>
-            <div class="col-md-6 mb-3">{{ form.status|as_crispy_field }}</div>
-            <div class="col-md-6 mb-3">{{ form.brand|as_crispy_field }}</div>
-            <div class="col-md-6 mb-3">
-              {{ form.model_name|as_crispy_field }}
-            </div>
-            <div class="col-md-6 mb-3">
-              {{ form.registration_number|as_crispy_field }}
-            </div>
-            <div class="col-md-6 mb-3">
-              {{ form.engine_capacity|as_crispy_field }}
-            </div>
-            <div class="col-md-6 mb-3">
-              {{ form.fuel_type|as_crispy_field }}
-            </div>
-            <div class="col-md-6 mb-3">
-              {{ form.year_of_manufacture|as_crispy_field }}
-            </div>
-            <div class="col-md-6 mb-3">{{ form.color|as_crispy_field }}</div>
-            <div class="col-md-6 mb-3">
-              {{ form.registration_date|as_crispy_field }}
-            </div>
-            <div class="col-md-6 mb-3">
-              {{ form.insurance_expiry_date|as_crispy_field }}
-            </div>
-          </div>
-          <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top">
-            <button
-              type="button"
-              class="btn btn-modern btn-light"
-              data-bs-dismiss="modal"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              class="btn btn-modern btn-primary-modern px-4"
-            >
-              Save Vehicle
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const typeSelector = document.getElementById("id_vehicle_type_selector");
-    const brandSelector = document.getElementById("id_brand_selector");
-
-    const suggestions = {
-      Car: [
-        "Hyundai",
-        "Maruti Suzuki",
-        "Tata",
-        "Mahindra",
-        "Toyota",
-        "Honda",
-        "Kia",
-        "Skoda",
-        "Volkswagen",
-      ],
-      Bike: [
-        "Yamaha",
-        "Honda",
-        "Bajaj",
-        "TVS",
-        "Royal Enfield",
-        "KTM",
-        "Suzuki",
-        "Hero",
-      ],
-      Truck: [
-        "Tata Motors",
-        "Ashok Leyland",
-        "Eicher",
-        "BharatBenz",
-        "Mahindra Truck",
-      ],
-    };
-
-    function updateSuggestions() {
-      if (!typeSelector || !brandSelector) return;
-
-      const currentBrand = brandSelector.value;
-      const selectedType = typeSelector.value;
-      const suggestedBrands = suggestions[selectedType] || [];
-      const existingBrands = Array.from(brandSelector.options)
-        .map((opt) => opt.value)
-        .filter((val) => val);
-      const brands = [...new Set([...suggestedBrands, ...existingBrands])];
-
-      brandSelector.innerHTML = "";
-
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = selectedType
-        ? "Select brand"
-        : "Select vehicle type first";
-      brandSelector.appendChild(placeholder);
-
-      brands.forEach((brand) => {
-        const option = document.createElement("option");
-        option.value = brand;
-        option.textContent = brand;
-        if (currentBrand && currentBrand === brand) {
-          option.selected = true;
-        }
-        brandSelector.appendChild(option);
-      });
-
-      if (!currentBrand || !brands.includes(currentBrand)) {
-        placeholder.selected = true;
-      }
-
-      brandSelector.disabled = !selectedType;
-    }
-
-    if (typeSelector && brandSelector) {
-      typeSelector.addEventListener("change", updateSuggestions);
-      updateSuggestions();
-    }
-  });
-</script>
 {% endblock %}

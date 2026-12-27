@@ -1,5 +1,35 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 from .models import Vehicle
+
+
+class RegisterForm(UserCreationForm):
+    first_name = forms.CharField(
+        max_length=150,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'First name'}),
+    )
+    last_name = forms.CharField(
+        max_length=150,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Last name'}),
+    )
+    email = forms.EmailField(
+        required=True,
+        widget=forms.EmailInput(attrs={'placeholder': 'you@example.com'}),
+    )
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ('username', 'first_name', 'last_name', 'email', 'password1', 'password2')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs['placeholder'] = 'Choose a username'
+        self.fields['password1'].widget.attrs['placeholder'] = 'Create a password'
+        self.fields['password2'].widget.attrs['placeholder'] = 'Confirm your password'
+
 
 class VehicleForm(forms.ModelForm):
     BRAND_SUGGESTIONS = {
@@ -24,31 +54,56 @@ class VehicleForm(forms.ModelForm):
             'Suzuki',
             'Hero',
         ],
-        'Truck': [],
+        'Truck': [
+            'Tata Motors',
+            'Ashok Leyland',
+            'Eicher',
+            'BharatBenz',
+            'Mahindra Truck',
+        ],
     }
 
     class Meta:
         model = Vehicle
-        fields = ['registered_owner_name', 'owner_email', 'owner_contact_number', 'owner_address', 'vehicle_type', 'brand', 'model_name', 'registration_number', 'engine_capacity', 'fuel_type', 'year_of_manufacture', 'color', 'registration_date', 'insurance_expiry_date', 'status']
+        fields = [
+            'registered_owner_name',
+            'owner_email',
+            'owner_contact_number',
+            'owner_address',
+            'vehicle_type',
+            'brand',
+            'model_name',
+            'registration_number',
+            'engine_capacity',
+            'fuel_type',
+            'year_of_manufacture',
+            'color',
+            'registration_date',
+            'insurance_expiry_date',
+            'status',
+        ]
         widgets = {
-            'registered_owner_name': forms.TextInput(attrs={'placeholder': 'Enter owner name'}),
-            'owner_email': forms.EmailInput(attrs={'placeholder': 'Enter owner email'}),
-            'owner_contact_number': forms.TextInput(attrs={'placeholder': 'Enter owner phone number'}),
-            'owner_address': forms.Textarea(attrs={'placeholder': 'Enter owner address', 'rows': 2}),
-            'model_name': forms.TextInput(attrs={'placeholder': 'Enter vehicle name'}),
-            'registration_number': forms.TextInput(attrs={'placeholder': 'Enter registration number'}),
-            'engine_capacity': forms.NumberInput(attrs={'placeholder': 'Enter engine capacity'}),
+            'registered_owner_name': forms.TextInput(attrs={'placeholder': 'Full name of registered owner'}),
+            'owner_email': forms.EmailInput(attrs={'placeholder': 'owner@example.com'}),
+            'owner_contact_number': forms.TextInput(attrs={'placeholder': '+91 98765 43210'}),
+            'owner_address': forms.Textarea(attrs={'placeholder': 'Street, city, state, postal code', 'rows': 2}),
+            'model_name': forms.TextInput(attrs={'placeholder': 'e.g. Creta, Swift, Classic 350'}),
+            'registration_number': forms.TextInput(attrs={'placeholder': 'e.g. MH12AB1234'}),
+            'engine_capacity': forms.NumberInput(attrs={'placeholder': 'e.g. 1498'}),
+            'year_of_manufacture': forms.NumberInput(attrs={'placeholder': 'e.g. 2024', 'min': 1900}),
+            'color': forms.TextInput(attrs={'placeholder': 'e.g. Pearl White'}),
             'registration_date': forms.DateInput(attrs={'type': 'date'}),
             'insurance_expiry_date': forms.DateInput(attrs={'type': 'date'}),
             'brand': forms.Select(attrs={'id': 'id_brand_selector', 'class': 'form-select'}),
-            'vehicle_type': forms.Select(attrs={'id': 'id_vehicle_type_selector'}),
+            'vehicle_type': forms.Select(attrs={'id': 'id_vehicle_type_selector', 'class': 'form-select'}),
         }
 
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
-        super(VehicleForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self.fields['vehicle_type'].choices = [
+            ('', 'Select vehicle type'),
             ('Car', 'Car'),
             ('Bike', 'Bike'),
             ('Truck', 'Truck'),
@@ -74,4 +129,3 @@ class VehicleForm(forms.ModelForm):
             brand_choices.append((current_brand, current_brand))
 
         self.fields['brand'].choices = brand_choices
-
