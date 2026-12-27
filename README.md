@@ -4,8 +4,6 @@ A Django-based vehicle registration and management system for maintaining vehicl
 
 ### Screenshots
 
-![RideRegistry Homepage](output/screenshots/homepage.png)
-
 ![RideRegistry Dashboard](output/screenshots/dashboard.png)
 
 ![RideRegistry Login](output/screenshots/login.png)
